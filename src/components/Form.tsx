@@ -17,11 +17,11 @@ const initialForm: FormState = {
 const form = signal(initialForm);
 
 // Only ask for a country when the user is not an Australian citizen.
-const showCountry = computed(() => !form.value.isAustralianCitizen);
+const showCountryOfCitizenship = computed(() => !form.value.isAustralianCitizen);
 const formValid = computed(
   () =>
     form.value.name.trim() !== "" &&
-    (!showCountry.value ||
+    (!showCountryOfCitizenship.value ||
       (form.value.countryOfCitizenship ?? "").trim() !== ""),
 );
 
@@ -65,7 +65,7 @@ export default function Form() {
           })
         }
       />
-      {showCountry.value && (
+      {showCountryOfCitizenship.value && (
         <div>
           <label>
             Country of Citizenship{" "}
