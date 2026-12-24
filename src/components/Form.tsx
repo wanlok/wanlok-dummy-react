@@ -1,13 +1,14 @@
 import { signal, computed } from "@preact/signals-react";
 import { useSignals } from "@preact/signals-react/runtime";
+import RadioButtonGroup from "./RadioButtonGroup";
 
 const name = signal("");
-const isAustralianCitizen = signal("yes");
+const isAustralianCitizen = signal(true);
 const countryOfCitizenship = signal("");
 const agree = signal(false);
 
 // Only ask for a country when the user is not an Australian citizen.
-const showCountry = computed(() => isAustralianCitizen.value === "no");
+const showCountry = computed(() => !isAustralianCitizen.value);
 const formValid = computed(
   () =>
     name.value.trim() !== "" &&
@@ -17,7 +18,7 @@ const formValid = computed(
 
 function reset() {
   name.value = "";
-  isAustralianCitizen.value = "yes";
+  isAustralianCitizen.value = true;
   countryOfCitizenship.value = "";
   agree.value = false;
 }
@@ -48,29 +49,15 @@ export default function Form() {
           />
         </label>
       </div>
-      <div role="radiogroup" aria-labelledby="citizen-question">
-        <span id="citizen-question">Are you an Australian citizen?</span>{" "}
-        <label>
-          <input
-            type="radio"
-            name="isAustralianCitizen"
-            value="yes"
-            checked={isAustralianCitizen.value === "yes"}
-            onChange={(e) => (isAustralianCitizen.value = e.target.value)}
-          />{" "}
-          Yes
-        </label>{" "}
-        <label>
-          <input
-            type="radio"
-            name="isAustralianCitizen"
-            value="no"
-            checked={isAustralianCitizen.value === "no"}
-            onChange={(e) => (isAustralianCitizen.value = e.target.value)}
-          />{" "}
-          No
-        </label>
-      </div>
+      <RadioButtonGroup
+        label="Are you an Australian citizen?"
+        options={[
+          { label: "Yes", value: true },
+          { label: "No", value: false },
+        ]}
+        value={isAustralianCitizen.value}
+        onChange={(value) => (isAustralianCitizen.value = value)}
+      />
       {showCountry.value && (
         <div>
           <label>
