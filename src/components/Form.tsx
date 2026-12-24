@@ -2,25 +2,31 @@ import { signal, computed } from "@preact/signals-react";
 import { useSignals } from "@preact/signals-react/runtime";
 import RadioButtonGroup from "./RadioButtonGroup";
 
-const name = signal("");
-const isAustralianCitizen = signal(true);
-const countryOfCitizenship = signal("");
-const agree = signal(false);
+type FormState = {
+  name: string;
+  isAustralianCitizen: boolean;
+  countryOfCitizenship: string | null;
+};
+
+const initialForm: FormState = {
+  name: "",
+  isAustralianCitizen: true,
+  countryOfCitizenship: null,
+};
+
+const form = signal(initialForm);
 
 // Only ask for a country when the user is not an Australian citizen.
-const showCountry = computed(() => !isAustralianCitizen.value);
+const showCountry = computed(() => !form.value.isAustralianCitizen);
 const formValid = computed(
   () =>
-    name.value.trim() !== "" &&
-    (!showCountry.value || countryOfCitizenship.value.trim() !== "") &&
-    agree.value
+    form.value.name.trim() !== "" &&
+    (!showCountry.value ||
+      (form.value.countryOfCitizenship ?? "").trim() !== ""),
 );
 
 function reset() {
-  name.value = "";
-  isAustralianCitizen.value = true;
-  countryOfCitizenship.value = "";
-  agree.value = false;
+  form.value = initialForm;
 }
 
 export default function Form() {
@@ -30,22 +36,17 @@ export default function Form() {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        console.log({
-          name: name.value,
-          isAustralianCitizen: isAustralianCitizen.value,
-          countryOfCitizenship: showCountry.value
-            ? countryOfCitizenship.value
-            : "",
-          agree: agree.value,
-        });
+        console.log(form.value);
       }}
     >
       <div>
         <label>
           Name{" "}
           <input
-            value={name.value}
-            onChange={(e) => (name.value = e.target.value)}
+            value={form.value.name}
+            onChange={(e) =>
+              (form.value = { ...form.value, name: e.target.value })
+            }
           />
         </label>
       </div>
@@ -55,30 +56,31 @@ export default function Form() {
           { label: "Yes", value: true },
           { label: "No", value: false },
         ]}
-        value={isAustralianCitizen.value}
-        onChange={(value) => (isAustralianCitizen.value = value)}
+        value={form.value.isAustralianCitizen}
+        onChange={(value) =>
+          (form.value = {
+            ...form.value,
+            isAustralianCitizen: value,
+            countryOfCitizenship: value ? null : "",
+          })
+        }
       />
       {showCountry.value && (
         <div>
           <label>
             Country of Citizenship{" "}
             <input
-              value={countryOfCitizenship.value}
-              onChange={(e) => (countryOfCitizenship.value = e.target.value)}
+              value={form.value.countryOfCitizenship ?? ""}
+              onChange={(e) =>
+                (form.value = {
+                  ...form.value,
+                  countryOfCitizenship: e.target.value,
+                })
+              }
             />
           </label>
         </div>
       )}
-      <div>
-        <label>
-          <input
-            type="checkbox"
-            checked={agree.value}
-            onChange={(e) => (agree.value = e.target.checked)}
-          />{" "}
-          I agree to the terms
-        </label>
-      </div>
       <button type="submit" disabled={!formValid.value}>
         Submit
       </button>
