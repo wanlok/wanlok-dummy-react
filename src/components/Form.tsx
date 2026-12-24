@@ -35,6 +35,7 @@ export default function Form() {
 
   return (
     <form
+      style={{ display: "flex", flexDirection: "column", gap: 1 }}
       onSubmit={(e) => {
         e.preventDefault();
         console.log(form.value);
