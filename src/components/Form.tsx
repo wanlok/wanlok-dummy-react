@@ -1,6 +1,7 @@
 import { signal, computed } from "@preact/signals-react";
 import { useSignals } from "@preact/signals-react/runtime";
 import RadioButtonGroup from "./RadioButtonGroup";
+import TextInput from "./TextInput";
 
 type FormState = {
   name: string;
@@ -39,17 +40,11 @@ export default function Form() {
         console.log(form.value);
       }}
     >
-      <div>
-        <label>
-          Name{" "}
-          <input
-            value={form.value.name}
-            onChange={(e) =>
-              (form.value = { ...form.value, name: e.target.value })
-            }
-          />
-        </label>
-      </div>
+      <TextInput
+        label="Name"
+        value={form.value.name}
+        onChange={(value) => (form.value = { ...form.value, name: value })}
+      />
       <RadioButtonGroup
         label="Are you an Australian citizen?"
         options={[
@@ -66,20 +61,13 @@ export default function Form() {
         }
       />
       {showCountryOfCitizenship.value && (
-        <div>
-          <label>
-            Country of Citizenship{" "}
-            <input
-              value={form.value.countryOfCitizenship ?? ""}
-              onChange={(e) =>
-                (form.value = {
-                  ...form.value,
-                  countryOfCitizenship: e.target.value,
-                })
-              }
-            />
-          </label>
-        </div>
+        <TextInput
+          label="Country of Citizenship"
+          value={form.value.countryOfCitizenship ?? ""}
+          onChange={(value) =>
+            (form.value = { ...form.value, countryOfCitizenship: value })
+          }
+        />
       )}
       <button type="submit" disabled={!formValid.value}>
         Submit
