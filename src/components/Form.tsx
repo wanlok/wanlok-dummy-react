@@ -3,13 +3,22 @@ import { useSignals } from "@preact/signals-react/runtime";
 
 const name = signal("");
 const isAustralianCitizen = signal("yes");
+const countryOfCitizenship = signal("");
 const agree = signal(false);
 
-const formValid = computed(() => name.value.trim() !== "" && agree.value);
+// Only ask for a country when the user is not an Australian citizen.
+const showCountry = computed(() => isAustralianCitizen.value === "no");
+const formValid = computed(
+  () =>
+    name.value.trim() !== "" &&
+    (!showCountry.value || countryOfCitizenship.value.trim() !== "") &&
+    agree.value
+);
 
 function reset() {
   name.value = "";
   isAustralianCitizen.value = "yes";
+  countryOfCitizenship.value = "";
   agree.value = false;
 }
 
@@ -23,6 +32,9 @@ export default function Form() {
         console.log({
           name: name.value,
           isAustralianCitizen: isAustralianCitizen.value,
+          countryOfCitizenship: showCountry.value
+            ? countryOfCitizenship.value
+            : "",
           agree: agree.value,
         });
       }}
@@ -36,8 +48,8 @@ export default function Form() {
           />
         </label>
       </div>
-      <fieldset style={{ border: 0, margin: 0, padding: 0 }}>
-        <legend style={{ padding: 0 }}>Are you an Australian citizen?</legend>
+      <div role="radiogroup" aria-labelledby="citizen-question">
+        <span id="citizen-question">Are you an Australian citizen?</span>{" "}
         <label>
           <input
             type="radio"
@@ -58,7 +70,18 @@ export default function Form() {
           />{" "}
           No
         </label>
-      </fieldset>
+      </div>
+      {showCountry.value && (
+        <div>
+          <label>
+            Country of Citizenship{" "}
+            <input
+              value={countryOfCitizenship.value}
+              onChange={(e) => (countryOfCitizenship.value = e.target.value)}
+            />
+          </label>
+        </div>
+      )}
       <div>
         <label>
           <input
