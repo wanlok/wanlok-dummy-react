@@ -36,18 +36,29 @@ export default function Form() {
           />
         </label>
       </div>
-      <div>
+      <fieldset style={{ border: 0, margin: 0, padding: 0 }}>
+        <legend style={{ padding: 0 }}>Are you an Australian citizen?</legend>
         <label>
-          Are you an Australian citizen?{" "}
-          <select
-            value={isAustralianCitizen.value}
+          <input
+            type="radio"
+            name="isAustralianCitizen"
+            value="yes"
+            checked={isAustralianCitizen.value === "yes"}
             onChange={(e) => (isAustralianCitizen.value = e.target.value)}
-          >
-            <option value="yes">Yes</option>
-            <option value="no">No</option>
-          </select>
+          />{" "}
+          Yes
+        </label>{" "}
+        <label>
+          <input
+            type="radio"
+            name="isAustralianCitizen"
+            value="no"
+            checked={isAustralianCitizen.value === "no"}
+            onChange={(e) => (isAustralianCitizen.value = e.target.value)}
+          />{" "}
+          No
         </label>
-      </div>
+      </fieldset>
       <div>
         <label>
           <input
