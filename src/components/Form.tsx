@@ -1,5 +1,6 @@
 import { signal, computed } from "@preact/signals-react";
 import { useSignals } from "@preact/signals-react/runtime";
+import { formSchema } from "../schemas/formSchema";
 import RadioButtonGroup from "./RadioButtonGroup";
 import TextInput from "./TextInput";
 
@@ -18,16 +19,21 @@ const initialForm: FormState = {
 const form = signal(initialForm);
 
 // Only ask for a country when the user is not an Australian citizen.
-const showCountryOfCitizenship = computed(() => !form.value.isAustralianCitizen);
-const formValid = computed(
-  () =>
-    form.value.name.trim() !== "" &&
-    (!showCountryOfCitizenship.value ||
-      (form.value.countryOfCitizenship ?? "").trim() !== ""),
+const showCountryOfCitizenship = computed(
+  () => !form.value.isAustralianCitizen,
 );
+const validation = computed(() => formSchema.safeParse(form.value));
+const submitted = signal(false);
+
+function errorFor(field: keyof FormState) {
+  if (!submitted.value) return undefined;
+  return validation.value.error?.issues.find((issue) => issue.path[0] === field)
+    ?.message;
+}
 
 function reset() {
   form.value = initialForm;
+  submitted.value = false;
 }
 
 export default function Form() {
@@ -38,13 +44,19 @@ export default function Form() {
       style={{ display: "flex", flexDirection: "column", gap: 1 }}
       onSubmit={(e) => {
         e.preventDefault();
-        console.log(form.value);
+        submitted.value = true;
+        // Log the parsed data, which has whitespace trimmed.
+        if (validation.value.success) console.log(validation.value.data);
       }}
     >
       <TextInput
         label="Name"
         value={form.value.name}
-        onChange={(value) => (form.value = { ...form.value, name: value })}
+        error={errorFor("name")}
+        onChange={(value) => {
+          submitted.value = false;
+          form.value = { ...form.value, name: value };
+        }}
       />
       <RadioButtonGroup
         label="Are you an Australian citizen?"
@@ -53,26 +65,27 @@ export default function Form() {
           { label: "No", value: false },
         ]}
         value={form.value.isAustralianCitizen}
-        onChange={(value) =>
-          (form.value = {
+        onChange={(value) => {
+          submitted.value = false;
+          form.value = {
             ...form.value,
             isAustralianCitizen: value,
             countryOfCitizenship: value ? null : "",
-          })
-        }
+          };
+        }}
       />
       {showCountryOfCitizenship.value && (
         <TextInput
           label="Country of Citizenship"
           value={form.value.countryOfCitizenship ?? ""}
-          onChange={(value) =>
-            (form.value = { ...form.value, countryOfCitizenship: value })
-          }
+          error={errorFor("countryOfCitizenship")}
+          onChange={(value) => {
+            submitted.value = false;
+            form.value = { ...form.value, countryOfCitizenship: value };
+          }}
         />
       )}
-      <button type="submit" disabled={!formValid.value}>
-        Submit
-      </button>
+      <button type="submit">Submit</button>
       <button type="button" onClick={reset}>
         Reset
       </button>
