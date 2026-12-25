@@ -18,7 +18,6 @@ const initialForm: FormState = {
 
 const form = signal(initialForm);
 
-// Only ask for a country when the user is not an Australian citizen.
 const showCountryOfCitizenship = computed(
   () => !form.value.isAustralianCitizen,
 );
@@ -45,7 +44,6 @@ export default function Form() {
       onSubmit={(e) => {
         e.preventDefault();
         submitted.value = true;
-        // Log the parsed data, which has whitespace trimmed.
         if (validation.value.success) console.log(validation.value.data);
       }}
     >

@@ -37,7 +37,6 @@ export default function RadioButtonGroup<T>({
       <span style={{ display: "flex", gap: 8 }}>
         {options.map((option, index) => {
           const optionId = `${id}-${index}`;
-
           return (
             <span key={option.label}>
               <label htmlFor={optionId}>{option.label}</label>

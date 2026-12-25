@@ -11,7 +11,6 @@ type Props = {
 export default function TextInput({ label, value, onChange, error }: Props) {
   const id = useId();
   const errorId = `${id}-error`;
-
   return (
     <div
       style={{
