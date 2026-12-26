@@ -4,7 +4,7 @@ import { useSignals } from "@preact/signals-react/runtime";
 const count = signal(0);
 const doubled = computed(() => count.value * 2);
 
-export default function Counter() {
+export const Counter = () => {
   useSignals();
 
   return (
@@ -16,4 +16,4 @@ export default function Counter() {
       <button onClick={() => (count.value = 0)}>Reset</button>
     </div>
   );
-}
+};

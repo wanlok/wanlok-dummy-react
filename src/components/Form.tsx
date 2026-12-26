@@ -1,8 +1,8 @@
 import { signal, computed } from "@preact/signals-react";
 import { useSignals } from "@preact/signals-react/runtime";
 import { formSchema } from "../schemas/formSchema";
-import RadioButtonGroup from "./RadioButtonGroup";
-import TextInput from "./TextInput";
+import { RadioButtonGroup } from "./RadioButtonGroup";
+import { TextInput } from "./TextInput";
 
 type FormState = {
   name: string;
@@ -24,18 +24,18 @@ const showCountryOfCitizenship = computed(
 const validation = computed(() => formSchema.safeParse(form.value));
 const submitted = signal(false);
 
-function errorFor(field: keyof FormState) {
+const errorFor = (field: keyof FormState) => {
   if (!submitted.value) return undefined;
   return validation.value.error?.issues.find((issue) => issue.path[0] === field)
     ?.message;
-}
+};
 
-function reset() {
+const reset = () => {
   form.value = initialForm;
   submitted.value = false;
-}
+};
 
-export default function Form() {
+export const Form = () => {
   useSignals();
 
   return (
@@ -89,4 +89,4 @@ export default function Form() {
       </button>
     </form>
   );
-}
+};

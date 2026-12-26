@@ -5,18 +5,18 @@ let count = 0;
 const listeners = new Set<() => void>();
 
 const store = {
-  subscribe(listener: () => void) {
+  subscribe: (listener: () => void) => {
     listeners.add(listener);
     return () => listeners.delete(listener);
   },
   getSnapshot: () => count,
-  set(next: number) {
+  set: (next: number) => {
     count = next;
     listeners.forEach((listener) => listener());
   },
 };
 
-export default function Counter2() {
+export const Counter2 = () => {
   const value = useSyncExternalStore(store.subscribe, store.getSnapshot);
   const doubled = value * 2; // no computed(): derive it during render
 
@@ -29,4 +29,4 @@ export default function Counter2() {
       <button onClick={() => store.set(0)}>Reset</button>
     </div>
   );
-}
+};

@@ -13,12 +13,12 @@ type Props<T> = {
   onChange: (value: T) => void;
 };
 
-export default function RadioButtonGroup<T>({
+export const RadioButtonGroup = <T,>({
   label,
   options,
   value,
   onChange,
-}: Props<T>) {
+}: Props<T>) => {
   const id = useId();
 
   return (
@@ -53,4 +53,4 @@ export default function RadioButtonGroup<T>({
       </span>
     </div>
   );
-}
+};
